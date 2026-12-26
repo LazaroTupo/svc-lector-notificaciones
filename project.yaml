@@ -1,0 +1,16 @@
+# Project card. The lab index reads it.
+# Required: name, title, summary, family, mode, layers, stack, status, start.
+name: svc-lector-notificaciones            # family-name, same as the folder
+title: "Lector de pagos Yape"              # name for people, e.g. "Book lending"
+summary: "App Android que escucha las notificaciones de los pagos recibidos en Yape, extrae sus datos y los envía a un servidor para confirmar pedidos por el código de seguridad."
+family: svc        # app | svc | cli | lib | ops | data
+mode: own            # own | client
+client: ""      # client name; empty in your own projects
+layers: [mobile, worker]   # frontend | backend | mobile | desktop | cli | worker | data | infra
+stack: [kotlin, android]   # what defines it: language, main frameworks, interface, database, infrastructure (names from quoralfw's stack.yaml)
+status: active            # active | paused | finished | archived
+origin: new            # new | adopted: how the project entered the framework
+version: 0.1.0            # SemVer; 1.0.0 is the first released version
+start: 2026-12-25
+repo: "https://github.com/LazaroTupo/svc-lector-notificaciones"   # repository URL
+demo: ""                  # demo URL, if there is one
