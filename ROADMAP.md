@@ -87,7 +87,6 @@ You or the AI write this at the end of every session. The part above is generate
 - Nada ejecutable todavía. La fase 0 está redactada y valida con 0 errores: `project.yaml`, `AGENTS.md`, `docs/brd.md` y `docs/processes.md`, con su diagrama BPMN en `docs/processes/`.
 
 ### Next
-- Leer el BRD y el proceso, corregir lo que haga falta y aprobarlos con `quoralfw approve`.
-- Confirmar que el servidor receptor y la API de consulta quedan fuera de este proyecto (supuesto del BRD).
+- Leer el BRD y el proceso, corregir lo que haga falta y aprobarlos con `quoralfw approve`. Ya recogen que el servidor queda fuera, la retención de 30 días y el envío con reintentos y aviso.
 - Fase 1 (viabilidad): capturar notificaciones reales de Yape y documentar su estructura (título, texto, campos ofuscados).
 - Opcional: añadir `kotlin` y `android` a `stack.yaml` de ops-marco-lab para quitar los 2 avisos de `project.yaml`.

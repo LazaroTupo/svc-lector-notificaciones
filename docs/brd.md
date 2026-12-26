@@ -23,20 +23,24 @@ Lo que necesito de verdad es que cada pago recibido por Yape llegue solo a mi se
 ## Objectives
 1. Confirmar los pedidos sin revisar Yape a mano: 0 revisiones manuales para los unos 100 pagos diarios, salvo los que lleguen con el celular apagado.
 2. Cada pago recibido en Yape con el celular encendido genera 1 registro con nombre, monto, código de seguridad y hora, sin que nadie intervenga.
-3. Cada pago se envía al servidor 1 vez, en cuanto llega su notificación.
+3. Cada pago llega al servidor 1 sola vez: se envía en cuanto llega su notificación, se reintenta si falla y, si sigue fallando, me avisa.
 4. Se guardan o envían 0 datos de las notificaciones de otras aplicaciones.
+5. Cada pago se conserva 30 días en el celular.
 
 ## Scope: what it WILL do
 De más a menos importante, en la versión 1.0:
 
 1. **Escuchar las notificaciones** del celular y quedarse solo con las de pagos recibidos en Yape. Las demás se descartan al momento, sin guardar ni enviar nada.
 2. **Extraer los datos** de cada pago: el nombre del pagador (recortado, tal como lo muestra Yape), el monto en soles, el código de seguridad y la hora en que llegó la notificación. Si las pruebas muestran que la notificación trae algún dato más, se extrae también.
-3. **Guardar cada pago en el celular**, también sin internet, y conservarlo indefinidamente.
-4. **Enviar cada pago al servidor** en cuanto llega su notificación.
+3. **Guardar cada pago en el celular**, también sin internet, y conservarlo 30 días. Pasado ese plazo se borra solo, salvo que siga pendiente de enviar.
+4. **Enviar cada pago al servidor** en cuanto llega su notificación. Si el envío falla, se reintenta; si sigue fallando, me avisa en el celular y el pago queda pendiente de enviar.
 5. **Una pantalla muy sencilla** que muestre si el lector está escuchando y la lista de pagos captados, con su estado de envío.
 
+Por ahora la prioridad es dejar resuelto cómo se guardan los pagos en el celular. El envío se conecta cuando el servidor esté listo; en qué versión entra se decide en el plan de versiones (fase 2).
+
 ## Out of scope: what it will NOT do
-- **El servidor receptor y la API** con la que el sistema de pedidos consulta los pagos: son otros sistemas.
+- **El servidor receptor y la API** con la que el sistema de pedidos consulta los pagos: son otros sistemas y quedan fuera de este proyecto.
+- **Guardar los pagos en el celular más de 30 días.**
 - **Confirmar pedidos:** lo hace el sistema de pedidos. Esta app no conoce los pedidos.
 - **iPhone:** iOS no deja que una app lea las notificaciones de otras.
 - **Plin, bancos y otras billeteras:** de Plin no se conoce cómo notifica, y los bancos avisan por correo, que no interesa.
@@ -54,10 +58,11 @@ De más a menos importante, en la versión 1.0:
 |---|---|
 | BR-01 | Enterarse automáticamente de cada pago recibido por Yape, sin revisar el celular a mano |
 | BR-02 | Tener de cada pago el nombre del pagador, el monto, el código de seguridad y la hora en que llegó |
-| BR-03 | Que cada pago llegue al servidor en cuanto se recibe, para que el sistema de pedidos confirme el pedido por su código de seguridad |
-| BR-04 | Conservar en el celular todos los pagos captados, indefinidamente y aunque no haya internet |
+| BR-03 | Que cada pago llegue al servidor en cuanto se recibe, reintentando si falla, para que el sistema de pedidos confirme el pedido por su código de seguridad |
+| BR-04 | Conservar en el celular los pagos captados durante 30 días, aunque no haya internet |
 | BR-05 | No guardar ni enviar nada de las notificaciones de otras aplicaciones |
 | BR-06 | Saber si el lector está funcionando y ver los pagos que ha captado |
+| BR-07 | Enterarme cuando un pago no se pudo enviar al servidor después de los reintentos |
 
 ## Assumptions
 Los confirmo yo con notificaciones reales en la fase 1 (viabilidad):
@@ -71,16 +76,17 @@ Los confirmo yo con notificaciones reales en la fase 1 (viabilidad):
 Los confirmo yo en el diseño:
 
 - **El cliente da el código de seguridad de su yape** al hacer su pedido, y así lo recibe el sistema de pedidos.
-- **El servidor receptor** existirá y aceptará un envío por cada pago. Su dirección y el formato del envío se acuerdan en el diseño.
-- **Qué pasa con los pagos que no se pudieron enviar** (sin internet o con el servidor caído): cómo y cuándo se reenvían se decide aparte.
+- **El servidor receptor** aceptará un envío por cada pago. Su dirección y el formato del envío se acuerdan cuando esté listo.
+- **Los reintentos:** cuántos, cada cuánto, cómo es el aviso y qué pasa con un pago después del aviso (si se vuelve a intentar más tarde o lo reenvío yo) se deciden en el diseño.
 
 ## Constraints
 - **Plataforma:** solo Android, en un único celular: el del negocio.
 - **Lenguaje:** Kotlin.
 - **Instalación:** APK instalado a mano, sin Google Play.
 - **Alcance:** solo Yape y solo pagos recibidos. La moneda es siempre el sol.
-- **Privacidad:** las notificaciones de otras apps se descartan sin guardar nada. Los datos de los pagos se quedan solo conmigo (en el celular y en mi servidor) y se guardan indefinidamente.
+- **Privacidad:** las notificaciones de otras apps se descartan sin guardar nada. Los datos de los pagos se quedan solo conmigo (en el celular y en mi servidor). En el celular se conservan 30 días.
 - **Sin internet:** el lector tiene que seguir captando y guardando pagos.
+- **Envío:** al servidor, con reintentos; si sigue fallando, aviso en el celular.
 - **Acceso:** sin PIN ni huella.
 - **Plazo y presupuesto:** no definidos.
 
@@ -90,12 +96,13 @@ Los confirmo yo en el diseño:
 - **Varios pagos comparten código de seguridad.** Si el código es corto, con unos 100 pagos al día se repetirá, y el sistema de pedidos podría confirmar el pedido equivocado. Se envía siempre el código junto con el monto, la hora y el nombre, para que la consulta los combine.
 - **Otra app publica una notificación que imita a Yape.** Se filtra por la aplicación que publica la notificación, nunca solo por su texto.
 - **El mismo pago se registra dos veces,** porque Android vuelve a publicar o actualiza la misma notificación. Se detectan los duplicados antes de guardar y enviar.
-- **El celular se queda sin internet o el servidor no responde.** El pago queda guardado en el celular como pendiente de enviar.
+- **El celular se queda sin internet o el servidor no responde.** El pago queda guardado en el celular como pendiente de enviar y se reintenta. Si sigue fallando, me avisa en el celular.
+- **Un pago pendiente de enviar cumple 30 días** y se borraría sin haber llegado al servidor. Ningún pago pendiente de enviar se borra hasta que se envía.
 - **El celular está apagado o sin batería.** Esos pagos no se captan (hueco aceptado) y los reviso a mano en Yape.
 
 ## Success criteria
 1. Al recibir un yape de prueba, el pago aparece en la lista del celular con su nombre, monto, código de seguridad y hora, sin tocar nada.
 2. El servidor recibe ese mismo pago, una sola vez, en cuanto llega la notificación.
-3. Con el celular sin internet, el pago queda guardado en el celular y marcado como pendiente de enviar.
+3. Con el celular sin internet, el pago queda guardado en el celular como pendiente de enviar y se reintenta. Si tras los reintentos no se pudo enviar, recibo un aviso en el celular.
 4. Una notificación de otra app, por ejemplo WhatsApp, no se guarda ni se envía.
 5. Durante 1 semana de uso real confirmo los pedidos sin abrir Yape para revisar pagos.

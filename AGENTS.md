@@ -1,12 +1,13 @@
 # svc-lector-notificaciones · context for the AI
 
 ## What it is
-Lector de pagos Yape: app Android para un solo celular, instalada por APK, que escucha las notificaciones, se queda solo con las de pagos recibidos en Yape y extrae el nombre del pagador (recortado, tal como lo muestra Yape), el monto en soles, el código de seguridad y la hora de llegada. Guarda cada pago en el celular y lo envía a un servidor, donde otro sistema confirma los pedidos por el código de seguridad. Detalle en `docs/brd.md`.
+Lector de pagos Yape: app Android para un solo celular, instalada por APK, que escucha las notificaciones, se queda solo con las de pagos recibidos en Yape y extrae el nombre del pagador (recortado, tal como lo muestra Yape), el monto en soles, el código de seguridad y la hora de llegada. Guarda cada pago en el celular 30 días y lo envía a un servidor, con reintentos y un aviso en el celular si sigue fallando. En el servidor, otro sistema confirma los pedidos por el código de seguridad. Detalle en `docs/brd.md`.
 
 Hechos que lo condicionan todo:
 - Solo Android: iOS no deja que una app lea las notificaciones de otras.
 - Lo único que hace es escuchar las notificaciones de Yape. Las de otras apps se descartan al momento, sin guardar ni enviar nada.
-- El servidor receptor y la API que consulta el sistema de pedidos son otros sistemas: no se construyen aquí.
+- El servidor receptor y la API que consulta el sistema de pedidos son otros sistemas: no se construyen aquí. El servidor aún no existe, así que la prioridad es el almacenamiento en el celular.
+- Un pago pendiente de enviar no se borra al cumplir 30 días: solo se borran los ya enviados.
 - La estructura real de la notificación de Yape (título, texto, campos ofuscados) aún no se conoce: se documenta con pruebas reales en la fase 1. No inventar formatos ni ejemplos.
 - La moneda es siempre el sol (S/). Yape solo notifica los pagos recibidos, no los enviados.
 
