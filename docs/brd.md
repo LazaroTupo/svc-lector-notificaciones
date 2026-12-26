@@ -1,4 +1,4 @@
-<!-- status: draft -->
+<!-- status: approved 2026-12-26 · seal d3876d3b7850 -->
 # BRD · svc-lector-notificaciones
 
 What the business needs and why. With a client, the client approves it too (`quoralfw approve docs/brd.md --by "<name>"`). It is a living document: when a request that changes it is approved, it is updated here and the request remains as the record of the change.
