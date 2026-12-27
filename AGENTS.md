@@ -10,6 +10,7 @@ Hechos que lo condicionan todo:
 - Un pago pendiente de enviar no se borra al cumplir 30 días: solo se borran los ya enviados.
 - La estructura real de la notificación de Yape (título, texto, campos ofuscados) aún no se conoce: se documenta con pruebas reales en la fase 1. No inventar formatos ni ejemplos.
 - La moneda es siempre el sol (S/). Yape solo notifica los pagos recibidos, no los enviados.
+- Se apunta a la última versión vigente de Android. La marca y el modelo del celular aún no se conocen.
 
 ## Stack
 Propuesto, pendiente del ADR `docs/adr/0001-stack.md` (fase 3):

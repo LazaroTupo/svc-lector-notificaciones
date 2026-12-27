@@ -87,5 +87,5 @@ You or the AI write this at the end of every session. The part above is generate
 - Nada ejecutable todavía. La fase 0 está cerrada: BRD y proceso aprobados el 2026-12-26, con `project.yaml` y `AGENTS.md` al día.
 
 ### Next
-- Fase 1 (viabilidad): `docs/feasibility.md` está en borrador (45 h, 54 h con margen; go condicionado al spike). Falta confirmar la dedicación semanal, la experiencia con Android y el celular del negocio, y hacer el spike de 3 h con notificaciones reales de Yape antes de aprobarlo.
+- Fase 1 (viabilidad): `docs/feasibility.md` está en borrador y completo (45 h, 54 h con margen; a 5 h al día, la 1.0 hacia el 8–12 de enero de 2027; go condicionado al spike). Falta el spike de 3 h con notificaciones reales de Yape y, si sale bien, aprobarlo.
 - Opcional: añadir `kotlin` y `android` a `stack.yaml` de ops-marco-lab para quitar los 2 avisos de `project.yaml`.
