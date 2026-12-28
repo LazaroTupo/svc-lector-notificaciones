@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.apk
+# Los registros exportados llevan nombres de quienes pagan: nunca al repositorio.
+*.jsonl
+notificaciones-yape-*.json
